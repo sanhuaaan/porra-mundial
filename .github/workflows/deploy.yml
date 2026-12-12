@@ -28,13 +28,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      # El token persistido por checkout es el que usa `git push` del estado de
-      # notificaciones. Con main protegida (review obligatorio), el GITHUB_TOKEN
-      # del bot NO puede pushear; un PAT de admin (secret NOTIFY_PAT) sí lo salta.
-      # Fallback a github.token mientras el secret no exista, para no romper nada.
+      # Checkout con el GITHUB_TOKEN normal. Antes usaba un PAT de admin (secret
+      # NOTIFY_PAT) para que el `git push` de notified.json saltara la protección
+      # de main; el PAT caducó y rompía el checkout, y con el Mundial terminado
+      # ya no hay fases nuevas que guardar. Si volviera a hacer falta ese push,
+      # con main protegida (review obligatorio) este token NO puede hacerlo.
       - uses: actions/checkout@v4
         with:
-          token: ${{ secrets.NOTIFY_PAT || github.token }}
           persist-credentials: true
 
       - uses: actions/setup-node@v4
